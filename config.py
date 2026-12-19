@@ -11,8 +11,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
-# Your PDFs, and where the pipeline writes its files.
-DOCS_DIR = Path(os.environ.get("DOCS_DIR", ROOT / "sample_docs"))
+# Where your PDFs live. my_docs/ is for your own documents and is gitignored;
+# sample_docs/ holds the committed placeholders. The pipeline reads my_docs/
+# when it has any PDFs in it, and sample_docs/ otherwise.
+MY_DOCS_DIR = Path(os.environ.get("MY_DOCS_DIR", ROOT / "my_docs"))
+SAMPLE_DOCS_DIR = Path(os.environ.get("SAMPLE_DOCS_DIR", ROOT / "sample_docs"))
+
+# Set DOCS_DIR to point the pipeline at one specific folder instead.
+DOCS_DIR = Path(os.environ["DOCS_DIR"]) if os.environ.get("DOCS_DIR") else None
 DATA_DIR = Path(os.environ.get("DATA_DIR", ROOT / "data"))
 CHUNKS_JSON = DATA_DIR / "chunks.json"
 TFIDF_JSON = DATA_DIR / "tfidf.json"
@@ -46,6 +52,15 @@ ALLOW_WEB = os.environ.get("ALLOW_WEB", "1") not in {"0", "false", "False", "no"
 
 # The exact reply the model must give when the context does not answer.
 REFUSAL_TOKEN = "NOT_IN_DOCS"
+
+
+def docs_dir() -> Path:
+    """The folder the pipeline reads PDFs from."""
+    if DOCS_DIR is not None:
+        return DOCS_DIR
+    if MY_DOCS_DIR.exists() and any(MY_DOCS_DIR.rglob("*.pdf")):
+        return MY_DOCS_DIR
+    return SAMPLE_DOCS_DIR
 
 
 def ensure_data_dir() -> Path:

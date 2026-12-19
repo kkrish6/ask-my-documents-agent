@@ -32,11 +32,14 @@ def split(text: str) -> list[str]:
 
 def build_chunks() -> list[dict]:
     chunks: list[dict] = []
-    pdfs = sorted(path for path in config.DOCS_DIR.rglob("*.pdf")) if config.DOCS_DIR.exists() else []
+    folder = config.docs_dir()
+    pdfs = sorted(path for path in folder.rglob("*.pdf")) if folder.exists() else []
     if not pdfs:
         raise SystemExit(
-            f"No PDFs found in {config.DOCS_DIR}. Put a few there (the sample ones work) and run this again."
+            f"No PDFs found in {folder}. Put your PDFs in {config.MY_DOCS_DIR} "
+            "(it is gitignored, so they stay local) and run this again."
         )
+    print(f"Reading PDFs from {folder}")
     for pdf in pdfs:
         reader = PdfReader(str(pdf))
         page_chars = 0

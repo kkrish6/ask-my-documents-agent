@@ -1,0 +1,11 @@
+Put your own PDFs in this folder.
+
+This folder is gitignored: nothing you drop here is committed, pushed or
+published. That is on purpose, so a private document stays on your laptop.
+
+01_ingest.py reads this folder when it has PDFs in it, and falls back to the
+committed placeholders in sample_docs/ when it does not.
+
+After adding or removing a PDF, re-run:
+    python 01_ingest.py
+    python 02_index.py
