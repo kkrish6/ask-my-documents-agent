@@ -1,6 +1,6 @@
 """Settings for the ask-my-documents agent.
 
-Everything here can be overridden with an environment variable, so you can
+Every value can be overridden with an environment variable, so you can
 experiment without editing the code.
 """
 
@@ -11,39 +11,41 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
-# Where your PDFs live and where the pipeline writes its intermediate files.
+# Your PDFs, and where the pipeline writes its files.
 DOCS_DIR = Path(os.environ.get("DOCS_DIR", ROOT / "sample_docs"))
 DATA_DIR = Path(os.environ.get("DATA_DIR", ROOT / "data"))
-
-EXTRACTED_JSON = DATA_DIR / "extracted.json"
 CHUNKS_JSON = DATA_DIR / "chunks.json"
-INDEX_NPZ = DATA_DIR / "index.npz"
+TFIDF_JSON = DATA_DIR / "tfidf.json"
 INDEX_META_JSON = DATA_DIR / "index_meta.json"
+CHROMA_DIR = Path(os.environ.get("CHROMA_DIR", ROOT / ".chroma"))
+COLLECTION = "docs"
 
-# Chunking: how many words per chunk, and how many words consecutive chunks share.
-CHUNK_WORDS = int(os.environ.get("CHUNK_WORDS", "90"))
-CHUNK_OVERLAP = int(os.environ.get("CHUNK_OVERLAP", "25"))
+# Chunking: characters per chunk and overlap, per page, never across pages.
+CHUNK_CHARS = int(os.environ.get("CHUNK_CHARS", "900"))
+CHUNK_OVERLAP_CHARS = int(os.environ.get("CHUNK_OVERLAP_CHARS", "150"))
 
 # Retrieval.
-TOP_K = int(os.environ.get("TOP_K", "5"))
+TOP_K = int(os.environ.get("TOP_K", "4"))
 
-# Refusal gate: if the best document match scores below this, the agent refuses
-# instead of inventing an answer. The default is calibrated for the built-in
-# TF-IDF backend; see README for the Ollama embedding backend.
-MIN_DOC_SCORE = float(os.environ.get("MIN_DOC_SCORE", "0.15"))
+# Refusal gate: below this similarity the agent refuses instead of guessing.
+# 0.10 catches questions unrelated to your documents; it cannot catch a question
+# that is close to the topic but absent from the text - the eval measures those.
+MIN_DOC_SCORE = float(os.environ.get("MIN_DOC_SCORE", "0.10"))
 
-# Local model, through Ollama (free, runs on your laptop, no API key).
-OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.2")
-EMBED_MODEL = os.environ.get("EMBED_MODEL", "nomic-embed-text")
+# Local models through Ollama. Free, no API key.
+CHAT_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.5:4b")
+EMBED_MODEL = os.environ.get("EMBED_MODEL", "embeddinggemma")
 
-# auto  -> use Ollama embeddings if the model is available, else TF-IDF
-# ollama-> require Ollama embeddings
-# tfidf -> always use the built-in TF-IDF vectorizer (no model download)
+# auto   -> Ollama embeddings if the model is pulled, else the built-in TF-IDF
+# ollama -> require Ollama embeddings
+# tfidf  -> always TF-IDF (no model download)
 EMBED_BACKEND = os.environ.get("EMBED_BACKEND", "auto").strip().lower()
 
 # Web tools. Set ALLOW_WEB=0 to keep the agent on your documents only.
 ALLOW_WEB = os.environ.get("ALLOW_WEB", "1") not in {"0", "false", "False", "no"}
+
+# The exact reply the model must give when the context does not answer.
+REFUSAL_TOKEN = "NOT_IN_DOCS"
 
 
 def ensure_data_dir() -> Path:
