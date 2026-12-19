@@ -39,13 +39,13 @@ Reply exactly like this:
 ANSWER_SYSTEM = """You answer questions using only the evidence given to you.
 
 Rules:
-1. Use only the evidence. If it does not contain the answer, reply exactly: NOT_IN_EVIDENCE
+1. Use only the evidence. If it does not contain the answer, reply exactly: NOT_IN_DOCS
 2. Cite after the sentence the evidence supports, copying the label exactly as given, including the square brackets. For example: [handbook.pdf p.3] or [https://example.com/page]
 3. Use 1 to 4 short sentences. No preamble, no restating the question.
 4. Never invent a file name, page number or URL that is not in a label you were given.
 """
 
-NOT_IN_EVIDENCE = "NOT_IN_EVIDENCE"
+NOT_IN_DOCS = config.REFUSAL_TOKEN
 
 
 def _normalize(text: str) -> str:
@@ -178,7 +178,7 @@ def answer_question(
     user_prompt = f"Question: {question}\n\n{_format_evidence(usable)}"
     reply = llm.chat(ANSWER_SYSTEM, user_prompt).strip()
 
-    if reply.strip().rstrip(".").upper() == NOT_IN_EVIDENCE:
+    if reply.strip().rstrip(".").upper() == NOT_IN_DOCS:
         result["reason"] = "The model said the evidence does not contain the answer."
         result["answer"] = "The documents don't contain an answer to that."
         result["evidence"] = usable
@@ -193,11 +193,11 @@ def answer_question(
             f"{reply}\n\n"
             "Rewrite it using only these labels, copied exactly: "
             + ", ".join(item["label"] for item in usable)
-            + ". If the evidence does not answer the question, reply exactly NOT_IN_EVIDENCE."
+            + ". If the evidence does not answer the question, reply exactly NOT_IN_DOCS."
         )
         reply = llm.chat(ANSWER_SYSTEM, repair_prompt).strip()
         result["steps"].append({"step": "repair", "why": "answer had no valid citation"})
-        if reply.strip().rstrip(".").upper() == NOT_IN_EVIDENCE:
+        if reply.strip().rstrip(".").upper() == NOT_IN_DOCS:
             result["reason"] = "No supported answer after the citation repair."
             result["answer"] = "The documents don't contain an answer to that."
             result["evidence"] = usable

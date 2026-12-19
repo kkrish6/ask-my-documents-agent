@@ -1,10 +1,10 @@
 """The agent's tools: your documents, DuckDuckGo, and Wikipedia.
 
-Each tool returns the same shape so the agent can treat them alike:
+Every tool returns the same shape, so the agent can treat them alike:
 
     {"tool": name, "ok": bool, "query": str, "evidence": [...], "error": str|None}
 
-An evidence item carries a ``label`` - the exact string the answer must cite,
+Each evidence item carries a ``label`` - the exact string an answer must cite,
 like ``[handbook.pdf p.3]`` or ``[https://example.com/page]``.
 """
 
@@ -15,7 +15,7 @@ import time
 import requests
 
 import config
-import retrieve
+import retrieval
 
 TOOL_NAMES = ("search_documents", "search_web", "search_wikipedia")
 
@@ -27,8 +27,8 @@ def _empty(tool: str, query: str, error: str | None = None) -> dict:
 def search_documents(query: str, k: int | None = None) -> dict:
     """Search the PDFs you indexed. Returns chunks with page citations."""
     try:
-        hits = retrieve.search(query, k or config.TOP_K)
-    except retrieve.IndexMissing as exc:
+        hits = retrieval.search(query, k or config.TOP_K)
+    except FileNotFoundError as exc:
         return _empty("search_documents", query, str(exc))
     except Exception as exc:  # noqa: BLE001
         return _empty("search_documents", query, f"document search failed: {exc}")
@@ -71,7 +71,7 @@ def search_web(query: str, max_results: int = 5, attempts: int = 2) -> dict:
     before the tool reports that it found nothing.
     """
     try:
-        from ddgs import DDGS  # imported here so the rest works without it
+        from ddgs import DDGS  # noqa: PLC0415 - imported here so the rest works without it
     except ImportError:
         return _empty("search_web", query, "ddgs is not installed. Run: pip install -r requirements.txt")
 
@@ -98,7 +98,7 @@ def search_web(query: str, max_results: int = 5, attempts: int = 2) -> dict:
         )
 
     evidence = []
-    for item in raw or []:
+    for item in raw:
         url = _normalize_url(item.get("href") or item.get("url") or "")
         if not url:
             continue
@@ -123,13 +123,8 @@ def search_wikipedia(query: str, max_results: int = 3) -> dict:
     try:
         found = requests.get(
             "https://en.wikipedia.org/w/api.php",
-            params={
-                "action": "query",
-                "list": "search",
-                "srsearch": query,
-                "format": "json",
-                "srlimit": max_results,
-            },
+            params={"action": "query", "list": "search", "srsearch": query,
+                    "format": "json", "srlimit": max_results},
             headers=headers,
             timeout=15,
         )
@@ -160,22 +155,10 @@ def search_wikipedia(query: str, max_results: int = 3) -> dict:
         if not extract:
             continue
         evidence.append(
-            {
-                "label": f"[{url}]",
-                "text": f"{title}. {extract}",
-                "url": url,
-                "source": url,
-                "page": None,
-                "score": None,
-            }
+            {"label": f"[{url}]", "text": f"{title}. {extract}", "url": url,
+             "source": url, "page": None, "score": None}
         )
-    return {
-        "tool": "search_wikipedia",
-        "ok": bool(evidence),
-        "query": query,
-        "evidence": evidence,
-        "error": None,
-    }
+    return {"tool": "search_wikipedia", "ok": bool(evidence), "query": query, "evidence": evidence, "error": None}
 
 
 def run_tool(name: str, query: str, k: int | None = None) -> dict:
