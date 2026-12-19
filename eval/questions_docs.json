@@ -1,0 +1,37 @@
+{
+  "about": "30 questions over the sample PDFs in sample_docs/. Replace these with questions about your own documents: one line per question, with the document, the page that holds the answer, and the phrases a correct answer must contain. Each inner list is a set of alternatives, so [\"three\", \"3\"] accepts either.",
+  "questions": [
+    {"id": "d01", "question": "In which year was Nimbus Cloud founded?", "expected_doc": "nimbus_cloud_handbook.pdf", "expected_page": 1, "keywords": [["2016"]]},
+    {"id": "d02", "question": "How many days a week must employees be in the office?", "expected_doc": "nimbus_cloud_handbook.pdf", "expected_page": 1, "keywords": [["three days", "3 days"]]},
+    {"id": "d03", "question": "What are the core hours when everyone must be reachable?", "expected_doc": "nimbus_cloud_handbook.pdf", "expected_page": 1, "keywords": [["11:00"], ["16:00"]]},
+    {"id": "d04", "question": "How many days of annual leave does an employee get?", "expected_doc": "nimbus_cloud_handbook.pdf", "expected_page": 2, "keywords": [["24 days"]]},
+    {"id": "d05", "question": "How many sick leave days are allowed per calendar year?", "expected_doc": "nimbus_cloud_handbook.pdf", "expected_page": 2, "keywords": [["12 days"]]},
+    {"id": "d06", "question": "How many unused annual leave days can be carried forward?", "expected_doc": "nimbus_cloud_handbook.pdf", "expected_page": 2, "keywords": [["five", "5"]]},
+    {"id": "d07", "question": "What is the notice period for a confirmed employee?", "expected_doc": "nimbus_cloud_handbook.pdf", "expected_page": 2, "keywords": [["60 days"]]},
+    {"id": "d08", "question": "How quickly must a P1 incident be acknowledged?", "expected_doc": "nimbus_cloud_handbook.pdf", "expected_page": 3, "keywords": [["10 minutes", "ten minutes"]]},
+    {"id": "d09", "question": "When does an alert escalate to the secondary engineer?", "expected_doc": "nimbus_cloud_handbook.pdf", "expected_page": 3, "keywords": [["15 minutes", "fifteen minutes"]]},
+    {"id": "d10", "question": "What is the daily meal cap during travel?", "expected_doc": "nimbus_cloud_handbook.pdf", "expected_page": 3, "keywords": [["1200", "1,200"]]},
+
+    {"id": "d11", "question": "Which AWS service validates the file before the Glue job runs?", "expected_doc": "atlas_pipeline_notes.pdf", "expected_page": 1, "keywords": [["lambda"]]},
+    {"id": "d12", "question": "How long are raw files kept in S3?", "expected_doc": "atlas_pipeline_notes.pdf", "expected_page": 1, "keywords": [["90 days"]]},
+    {"id": "d13", "question": "How long are the curated tables kept in the reporting database?", "expected_doc": "atlas_pipeline_notes.pdf", "expected_page": 1, "keywords": [["three years", "3 years"]]},
+    {"id": "d14", "question": "How often does the batch run?", "expected_doc": "atlas_pipeline_notes.pdf", "expected_page": 2, "keywords": [["6 hours", "six hours"]]},
+    {"id": "d15", "question": "How many times is a failed run retried?", "expected_doc": "atlas_pipeline_notes.pdf", "expected_page": 2, "keywords": [["four", "4"]]},
+    {"id": "d16", "question": "What is the agreed monthly SLA for scheduled runs?", "expected_doc": "atlas_pipeline_notes.pdf", "expected_page": 2, "keywords": [["99.5"]]},
+    {"id": "d17", "question": "At what error rate inside a run does an alert fire?", "expected_doc": "atlas_pipeline_notes.pdf", "expected_page": 2, "keywords": [["2 percent", "2%"]]},
+    {"id": "d18", "question": "What causes the Glue job to run out of memory?", "expected_doc": "atlas_pipeline_notes.pdf", "expected_page": 3, "keywords": [["2 gb", "2gb"]]},
+    {"id": "d19", "question": "Which column is used to remove duplicate records?", "expected_doc": "atlas_pipeline_notes.pdf", "expected_page": 3, "keywords": [["transaction_id"]]},
+    {"id": "d20", "question": "How much does the pipeline cost per month?", "expected_doc": "atlas_pipeline_notes.pdf", "expected_page": 3, "keywords": [["120"]]},
+
+    {"id": "d21", "question": "What efficiency range do rooftop solar panels have?", "expected_doc": "rooftop_solar_faq.pdf", "expected_page": 1, "keywords": [["18"], ["22"]]},
+    {"id": "d22", "question": "What output does the performance warranty guarantee after 25 years?", "expected_doc": "rooftop_solar_faq.pdf", "expected_page": 1, "keywords": [["80 percent", "80%"]]},
+    {"id": "d23", "question": "How many units does one kilowatt of rooftop solar generate per day in India?", "expected_doc": "rooftop_solar_faq.pdf", "expected_page": 2, "keywords": [["4 units", "four units"]]},
+    {"id": "d24", "question": "How much roof area does a 3 kilowatt system need?", "expected_doc": "rooftop_solar_faq.pdf", "expected_page": 2, "keywords": [["300 square", "300 sq"]]},
+    {"id": "d25", "question": "What subsidy do residential systems up to 3 kilowatt get?", "expected_doc": "rooftop_solar_faq.pdf", "expected_page": 2, "keywords": [["78,000", "78000"]]},
+    {"id": "d26", "question": "What is the typical payback period for solar in Tamil Nadu?", "expected_doc": "rooftop_solar_faq.pdf", "expected_page": 2, "keywords": [["5 to 7", "5-7", "five to seven"]]},
+    {"id": "d27", "question": "How often should the panels be cleaned?", "expected_doc": "rooftop_solar_faq.pdf", "expected_page": 3, "keywords": [["2 to 3 weeks", "2-3 weeks", "two to three weeks"]]},
+    {"id": "d28", "question": "How often is the inverter replaced?", "expected_doc": "rooftop_solar_faq.pdf", "expected_page": 3, "keywords": [["8 to 12", "8-12", "eight to twelve"]]},
+    {"id": "d29", "question": "How is surplus electricity exported to the grid?", "expected_doc": "rooftop_solar_faq.pdf", "expected_page": 3, "keywords": [["net metering"]]},
+    {"id": "d30", "question": "What converts DC into AC in a solar system?", "expected_doc": "rooftop_solar_faq.pdf", "expected_page": 1, "keywords": [["inverter"]]}
+  ]
+}
