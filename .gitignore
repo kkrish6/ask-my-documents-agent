@@ -1,0 +1,22 @@
+# Pipeline output - rebuild any time with ingest.py, chunk.py, index.py
+data/
+*.npz
+
+# Eval output
+eval/results.json
+eval/results.csv
+
+# Local settings and secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS noise
+.DS_Store
+Thumbs.db
