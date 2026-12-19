@@ -1,18 +1,18 @@
 # ask-my-documents-agent
 
-A question-answering agent over your own PDFs. It finds the relevant pages, answers with page citations, and says so when your documents don't contain the answer instead of making something up.
+A question-answering agent over your own PDFs. It finds the right page, answers with a page citation, and says so when your documents don't contain the answer instead of inventing one.
 
 Everything runs on your laptop: local embeddings, a local model through [Ollama](https://ollama.com), DuckDuckGo and Wikipedia for outside questions. No API key, no paid plan, no cloud account, no Docker.
 
 What makes it an agent rather than a search box:
 
-- it **decides** what to do first: search your documents, search the web, ask you a clarifying question, or refuse;
-- it **checks its own work**: a refusal gate stops it answering when nothing relevant was found, and every citation in an answer must match a page or URL it was actually given (a bad citation gets one repair attempt, then it refuses);
-- it **cites**: answers carry `[handbook.pdf p.3]` style references you can open and check.
+- it **decides** what to do: search your documents, search the web, ask you a clarifying question, or refuse;
+- it **checks its own work**: a refusal gate stops it answering when nothing relevant came back, and every citation in an answer must match a page or URL it was actually given (a bad citation gets one repair attempt, then it refuses);
+- it **cites**: answers carry `[handbook.pdf p.2]` style references you can open and check.
 
 ## Quickstart
 
-You need Python 3.10+ and Ollama installed from https://ollama.com.
+You need Python 3.11+ and Ollama installed from https://ollama.com.
 
 ```bash
 git clone https://github.com/kkrish6/ask-my-documents-agent.git
@@ -20,74 +20,51 @@ cd ask-my-documents-agent
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-ollama pull llama3.2                                   # the answering model (~2 GB, free)
-python ingest.py                                       # 1. PDFs -> page text
-python chunk.py                                        # 2. page text -> chunks
-python index.py                                        # 3. chunks -> vectors
-python answer.py "how many annual leave days do I get?"
+ollama pull qwen3.5:4b              # the answering model
+ollama pull embeddinggemma          # the embedding model (small)
+
+python 01_ingest.py                 # PDFs -> chunks, page by page
+python 02_index.py                  # chunks -> a Chroma collection
+python 03_retrieve.py "how many annual leave days do I get?"    # check retrieval first
+python 04_answer.py "how many annual leave days do I get?"      # answer with a citation
+python 06_agent.py  "how many annual leave days do I get?"      # the agent, with web tools
 ```
 
-You should get a short answer with a citation, for example `24 days [nimbus_cloud_handbook.pdf p.2]`.
+On an 8 GB laptop, use `llama3.2:3b` as the chat model instead of `qwen3.5:4b`:
 
-Optional but better: `ollama pull nomic-embed-text` then `python index.py` again. That switches retrieval from word matching to real sentence embeddings. `index.py` tells you which backend it used.
+```bash
+ollama pull llama3.2:3b
+OLLAMA_MODEL=llama3.2:3b python 06_agent.py "your question"
+```
 
-The three PDFs in `sample_docs/` are placeholders I generated so this runs out of the box. Delete them and drop in your own PDFs, then re-run steps 1 to 3.
+The three PDFs in `sample_docs/` are placeholders I generated so this runs out of the box. Delete them, drop in your own, and re-run `01_ingest.py` and `02_index.py`.
 
-## Re-run only what changed
+## The seven stages
 
-| You changed | Re-run |
-| --- | --- |
-| A PDF (added, removed, edited) | `ingest.py`, `chunk.py`, `index.py` |
-| Chunk size or overlap in `config.py` | `chunk.py`, `index.py` |
-| Embedding backend or model | `index.py` |
-| Questions in `eval/` | `eval/run_eval.py` |
-| Nothing, you just want to ask | `answer.py` |
+| File | Stage | Run it when |
+| --- | --- | --- |
+| `01_ingest.py` | PDFs to page-aware chunks (`data/chunks.json`) | you add, remove or edit a PDF |
+| `02_index.py` | chunks to a Chroma collection (`.chroma/`) | chunks changed, or you changed the embedding model |
+| `03_retrieve.py` | raw search results, no model involved | you want to see why an answer went wrong |
+| `04_answer.py` | answer from your PDFs only, with a citation | you want the simple version |
+| `05_web.py` | the DuckDuckGo tool on its own | you want to check the web tool works |
+| `06_agent.py` | two tools, and the agent picks one | this is the real thing |
+| `07_eval.py` | score the agent on the 40 questions | after any change to chunk size, k or the prompt |
 
-The pipeline is four small steps on purpose: you can look at `data/extracted.json` and `data/chunks.json` at each stage, and you only pay for the step you actually changed.
+Supporting modules: `config.py` (all settings), `embed.py` (embedding functions and the Chroma collection), `retrieval.py` (search), `tools.py` (documents, web, Wikipedia), `llm.py` (the Ollama client), `agent.py` (the loop).
+
+Only re-run what changed. `02_index.py` rebuilds the collection from `chunks.json` each time, so the store never holds stale pages; it takes a few seconds on a few dozen pages.
 
 ## Asking questions
 
 ```bash
-python answer.py "what causes the Glue job to run out of memory?"
-python answer.py "what is the monthly SLA?" --trace        # show how it decided
-python answer.py "how often should panels be cleaned?" --no-web   # documents only
-python retrieve.py "notice period" --k 5                   # just the retrieved chunks
+python 06_agent.py "what causes the Glue job to run out of memory?" --trace
+python 06_agent.py "what is the monthly SLA?" --trace        # show how it decided
+python 06_agent.py "how often should panels be cleaned?" --no-web   # documents only
+python 03_retrieve.py "notice period" --k 6                  # just the retrieved chunks
 ```
 
-`answer.py` returns one of three things: an answer with citations, a clarifying question, or a refusal.
-
-## Files
-
-| File | What it does |
-| --- | --- |
-| `config.py` | paths, chunk size, retrieval settings, model names (all overridable by env vars) |
-| `ingest.py` | step 1: every PDF in `sample_docs/` to `data/extracted.json`, page by page |
-| `chunk.py` | step 2: page text to overlapping chunks in `data/chunks.json` |
-| `index.py` | step 3: chunks to vectors in `data/index.npz` (Ollama embeddings, else built-in TF-IDF) |
-| `embedding.py` | the two embedding backends |
-| `retrieve.py` | step 4: cosine similarity search, usable on its own |
-| `tools.py` | the agent's tools: your documents, DuckDuckGo, Wikipedia |
-| `llm.py` | the Ollama client, plus a fake model used by the tests |
-| `agent.py` | the loop: plan, gather evidence, gate, answer, verify citations |
-| `answer.py` | step 5: the command you actually run |
-| `smoke_test.py` | 17 offline checks of chunking, retrieval, the gate and citation checks |
-| `eval/` | 30 document questions + 10 web questions, and the scorer |
-| `scripts/make_sample_pdfs.py` | regenerates the placeholder PDFs |
-| `sample_docs/` | where your PDFs go |
-
-## Eval
-
-```bash
-python eval/run_eval.py                 # all 40 questions
-python eval/run_eval.py --limit 5       # quick check while tuning
-python eval/run_eval.py --selftest      # check the scorer itself, no model needed
-```
-
-A document question counts as fully right when the answer contains the expected facts **and** the citation points at the right document and page. A web question counts when the answer is right **and** it cites a real URL. Results land in `eval/results.json` and `eval/results.csv` so you can read every answer, not just the score.
-
-The 30 document questions are about the placeholder PDFs. When you swap in your own documents, rewrite `eval/questions_docs.json`: one line per question with the document, page and the phrases a correct answer must contain.
-
-For the resume: "Built a RAG agent over PDFs with local embeddings and page-level citations; fully right x out of 30 eval questions." Run the eval on your own PDFs before you quote a number.
+`06_agent.py` returns one of three things: an answer with citations, a clarifying question, or a refusal.
 
 ## How it decides
 
@@ -103,35 +80,56 @@ question
 
 The gate and the citation check are ordinary Python. That is the part worth explaining in an interview: the model can be wrong, so the boundaries are enforced in code.
 
+## Eval
+
+```bash
+python 07_eval.py                 # all 40 questions
+python 07_eval.py --local         # the 30 document questions
+python 07_eval.py --limit 5       # quick check while tuning
+python 07_eval.py --selftest      # check the scorer itself, no model needed
+```
+
+`questions.json` holds 30 local questions (20 direct, 6 that need two pages, 4 that the PDFs cannot answer) and 10 web questions. A local question counts when the answer is right **and** the citation points at the right page; a must-refuse question counts when the agent refuses; a web question counts when the answer is right **and** it cites a real URL. `07_eval.py` prints the numbers and writes `eval_results.json` and `eval_results.csv` so you can read every answer, not just the score.
+
+The number to quote is **LOCAL FULLY RIGHT**, printed as `x out of 30`. The resume line it prints: "Built a RAG agent over PDFs with local embeddings and page-level citations; fully right x out of 30 eval questions."
+
+The 30 local questions are about the placeholder PDFs. When you swap in your own documents, rewrite them in `questions.json`: one entry per question with the document, the page or pages, and the phrases a correct answer must contain.
+
 ## Tests
 
 ```bash
 python smoke_test.py
 ```
 
-No model and no network needed. It builds a throwaway index and drives the agent with a scripted fake model, covering the refusal gate, the citation repair and the clarify path.
+18 checks, no model and no network: chunking, tokenizer, retrieval through Chroma, the refusal gate, the citation repair, the clarify path.
+
+## How this differs from the plan
+
+The build plan (`ask-my-documents-agent-in-two`) is followed stage by stage: the same seven numbered files, ChromaDB as the store, Ollama with `qwen3.5:4b` and `embeddinggemma`, and `NOT_IN_DOCS` as the refusal token. Three deliberate differences:
+
+- **The agent loop is plain Python, not LangChain `create_agent`.** The plan's stage 6 uses LangChain. Here the loop lives in `agent.py` and the tool choice is one JSON decision from the model. The reason is that the refusal gate and the citation check are the interesting part, and they are only testable when you can see them; a wrapper you cannot debug is worse than a loop you can read. If you want the LangChain version later, `tools.py` already exposes the two tools as plain functions.
+- **Folders.** Your PDFs live in `sample_docs/` and generated files in `data/` and `.chroma/`, instead of `data/` for PDFs and `chunks.json` at the repo root.
+- **A TF-IDF fallback.** If `embeddinggemma` is not pulled, `02_index.py` builds the same Chroma collection with a small built-in TF-IDF vectorizer, so stages 1 to 3 run before any model download. It matches words, not meaning. The backend is written into `data/index_meta.json`, and retrieval always uses the one that built the index.
 
 ## Free, and staying free
 
-Local model, local embeddings, no-key web search. Nothing here bills you.
-
-If you would rather not run a local model, `llm.py` is the only piece to swap: it is a single `chat(system, user)` call, so any OpenAI-compatible endpoint fits. Google AI Studio's free Gemini tier works that way, with two caveats: it has a daily request limit, and the 40-question eval can eat a day's allowance, so run the eval in batches. The document pipeline itself never needs a key.
+Local models, local embeddings, no-key web search. Nothing here bills you. Google AI Studio's free Gemini tier can replace the chat model (the same `chat(system, user)` call in `llm.py`), with two caveats: a daily request limit, and the 40-question eval can eat a day's allowance.
 
 ## Limits
 
-- The TF-IDF fallback matches words, not meaning. A question phrased in different words than the PDF can miss; pull `nomic-embed-text` for semantic retrieval.
-- Scanned PDFs with no text layer extract nothing. `ingest.py` warns when a page has no text.
-- A 1B-3B local model sometimes needs the citation repair, and now and then refuses something it could have answered. A larger model is more reliable; it is also slower.
+- The TF-IDF fallback matches words, not meaning. Pull `embeddinggemma` for semantic retrieval.
+- Scanned PDFs with no text layer extract nothing. `01_ingest.py` warns when a page has no text.
+- A 4B local model sometimes needs the citation repair, and now and then refuses something it could have answered. A larger model is more reliable and slower.
+- The refusal gate catches questions unrelated to your documents. It cannot catch a question that is close to the topic but absent from the text; the four must-refuse questions in the eval are how you measure that.
 - DuckDuckGo rate-limits. A failed search is retried once, then reported as no results.
-- The eval score is only as meaningful as the questions you write.
 - This is a learning project: one user, local files, no auth, no concurrency.
 
 ## Troubleshooting
 
 | Message | Fix |
 | --- | --- |
-| `Ollama is not reachable` | start it with `ollama serve`, then `ollama pull llama3.2` |
-| `No index yet` | run `python ingest.py && python chunk.py && python index.py` |
-| `chunks.json changed since the index was built` | run `python index.py` |
-| Refuses a question the PDF answers | lower `MIN_DOC_SCORE` (try 0.10), or pull `nomic-embed-text` for better retrieval |
+| `Ollama is not reachable` | `ollama serve`, then `ollama pull qwen3.5:4b` |
+| `No index yet` | `python 01_ingest.py && python 02_index.py` |
+| Refuses a question the PDF answers | lower `MIN_DOC_SCORE` in `config.py` (try 0.05), or pull `embeddinggemma` |
 | `web search returned nothing` | DuckDuckGo rate limit; wait a minute |
+| Want to rebuild from scratch | delete `data/` and `.chroma/`, then run stages 1 and 2 |

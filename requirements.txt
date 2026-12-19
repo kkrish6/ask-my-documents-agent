@@ -1,8 +1,9 @@
-# Core pipeline
-pypdf>=4.0          # read text out of PDFs
-numpy>=1.24         # vectors and cosine similarity
-requests>=2.28      # Ollama, DuckDuckGo, Wikipedia over HTTP
-ddgs>=9.0           # DuckDuckGo search, no API key
+# Pipeline
+pypdf>=4.0            # read text out of PDFs
+chromadb>=0.5         # the local vector store (brings numpy)
+ollama>=0.4           # local model + embeddings, no API key
+requests>=2.28        # Wikipedia over HTTP
+ddgs>=9.0             # DuckDuckGo search, no API key
 
 # Only needed to regenerate the placeholder PDFs in sample_docs/
 reportlab>=3.6
