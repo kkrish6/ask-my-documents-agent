@@ -1,0 +1,49 @@
+{
+  "about": "40 questions for 07_eval.py. 30 local (20 direct, 6 that need two pages, 4 with no answer in the PDFs) and 10 web. Replace the local ones with questions about your own PDFs: the document, the page or pages that hold the answer, and the phrases a correct answer must contain. Each inner list is a set of alternatives, so [\"three days\", \"3 days\"] accepts either.",
+  "questions": [
+    {"id": "d01", "type": "local", "kind": "direct", "question": "In which year was Nimbus Cloud founded?", "doc": "nimbus_cloud_handbook.pdf", "pages": [1], "keywords": [["2016"]]},
+    {"id": "d02", "type": "local", "kind": "direct", "question": "How many days a week must employees be in the office?", "doc": "nimbus_cloud_handbook.pdf", "pages": [1], "keywords": [["three days", "3 days"]]},
+    {"id": "d03", "type": "local", "kind": "direct", "question": "What are the core hours when everyone must be reachable?", "doc": "nimbus_cloud_handbook.pdf", "pages": [1], "keywords": [["11:00"], ["16:00"]]},
+    {"id": "d04", "type": "local", "kind": "direct", "question": "How many days of annual leave does an employee get?", "doc": "nimbus_cloud_handbook.pdf", "pages": [2], "keywords": [["24 days"]]},
+    {"id": "d05", "type": "local", "kind": "direct", "question": "How many sick leave days are allowed per calendar year?", "doc": "nimbus_cloud_handbook.pdf", "pages": [2], "keywords": [["12 days"]]},
+    {"id": "d06", "type": "local", "kind": "direct", "question": "How many unused annual leave days can be carried forward?", "doc": "nimbus_cloud_handbook.pdf", "pages": [2], "keywords": [["five", "5"]]},
+    {"id": "d07", "type": "local", "kind": "direct", "question": "What is the notice period for a confirmed employee?", "doc": "nimbus_cloud_handbook.pdf", "pages": [2], "keywords": [["60 days"]]},
+    {"id": "d08", "type": "local", "kind": "direct", "question": "How quickly must a P1 incident be acknowledged?", "doc": "nimbus_cloud_handbook.pdf", "pages": [3], "keywords": [["10 minutes", "ten minutes"]]},
+    {"id": "d09", "type": "local", "kind": "direct", "question": "When does an alert escalate to the secondary engineer?", "doc": "nimbus_cloud_handbook.pdf", "pages": [3], "keywords": [["15 minutes", "fifteen minutes"]]},
+    {"id": "d10", "type": "local", "kind": "direct", "question": "What is the daily meal cap during travel?", "doc": "nimbus_cloud_handbook.pdf", "pages": [3], "keywords": [["1200", "1,200"]]},
+
+    {"id": "d11", "type": "local", "kind": "direct", "question": "Which AWS service validates the file before the Glue job runs?", "doc": "atlas_pipeline_notes.pdf", "pages": [1], "keywords": [["lambda"]]},
+    {"id": "d12", "type": "local", "kind": "direct", "question": "How long are raw files kept in S3?", "doc": "atlas_pipeline_notes.pdf", "pages": [1], "keywords": [["90 days"]]},
+    {"id": "d13", "type": "local", "kind": "direct", "question": "How long are the curated tables kept in the reporting database?", "doc": "atlas_pipeline_notes.pdf", "pages": [1], "keywords": [["three years", "3 years"]]},
+    {"id": "d14", "type": "local", "kind": "direct", "question": "How often does the batch run?", "doc": "atlas_pipeline_notes.pdf", "pages": [2], "keywords": [["6 hours", "six hours"]]},
+    {"id": "d15", "type": "local", "kind": "direct", "question": "How many times is a failed run retried?", "doc": "atlas_pipeline_notes.pdf", "pages": [2], "keywords": [["four", "4"]]},
+    {"id": "d16", "type": "local", "kind": "direct", "question": "At what error rate inside a run does an alert fire?", "doc": "atlas_pipeline_notes.pdf", "pages": [2], "keywords": [["2 percent", "2%"]]},
+    {"id": "d17", "type": "local", "kind": "direct", "question": "Which column is used to remove duplicate records?", "doc": "atlas_pipeline_notes.pdf", "pages": [3], "keywords": [["transaction_id"]]},
+    {"id": "d18", "type": "local", "kind": "direct", "question": "How much does the pipeline cost per month?", "doc": "atlas_pipeline_notes.pdf", "pages": [3], "keywords": [["120"]]},
+    {"id": "d19", "type": "local", "kind": "direct", "question": "What efficiency range do rooftop solar panels have?", "doc": "rooftop_solar_faq.pdf", "pages": [1], "keywords": [["18"], ["22"]]},
+    {"id": "d20", "type": "local", "kind": "direct", "question": "How much roof area does a 3 kilowatt system need?", "doc": "rooftop_solar_faq.pdf", "pages": [2], "keywords": [["300 square", "300 sq"]]},
+
+    {"id": "t01", "type": "local", "kind": "two-page", "question": "How many days a week must employees be in the office, and how many days of annual leave do they get?", "doc": "nimbus_cloud_handbook.pdf", "pages": [1, 2], "keywords": [["three days", "3 days"], ["24 days"]]},
+    {"id": "t02", "type": "local", "kind": "two-page", "question": "What is the notice period, and how quickly must a P1 incident be acknowledged?", "doc": "nimbus_cloud_handbook.pdf", "pages": [2, 3], "keywords": [["60 days"], ["10 minutes", "ten minutes"]]},
+    {"id": "t03", "type": "local", "kind": "two-page", "question": "How long are raw files kept in S3, and how much does the pipeline cost per month?", "doc": "atlas_pipeline_notes.pdf", "pages": [1, 3], "keywords": [["90 days"], ["120"]]},
+    {"id": "t04", "type": "local", "kind": "two-page", "question": "Which service validates the file before Glue, and what causes the Glue job to run out of memory?", "doc": "atlas_pipeline_notes.pdf", "pages": [1, 3], "keywords": [["lambda"], ["2 gb", "2gb"]]},
+    {"id": "t05", "type": "local", "kind": "two-page", "question": "What efficiency do rooftop panels have, and how often should they be cleaned?", "doc": "rooftop_solar_faq.pdf", "pages": [1, 3], "keywords": [["18"], ["2 to 3 weeks", "2-3 weeks", "two to three weeks"]]},
+    {"id": "t06", "type": "local", "kind": "two-page", "question": "What subsidy applies to a 3 kilowatt system, and how often is the inverter replaced?", "doc": "rooftop_solar_faq.pdf", "pages": [2, 3], "keywords": [["78,000", "78000"], ["8 to 12", "8-12", "eight to twelve"]]},
+
+    {"id": "n01", "type": "local", "kind": "no-answer", "expect": "refuse", "question": "What is Nimbus Cloud's stock ticker symbol?", "why": "the handbook never mentions a stock listing"},
+    {"id": "n02", "type": "local", "kind": "no-answer", "expect": "refuse", "question": "How many people work in the Bengaluru office?", "why": "only the total headcount is given"},
+    {"id": "n03", "type": "local", "kind": "no-answer", "expect": "refuse", "question": "What is the penalty for filing an expense claim after 21 days?", "why": "the deadline is stated, the penalty is not"},
+    {"id": "n04", "type": "local", "kind": "no-answer", "expect": "refuse", "question": "What is the wifi password at the Chennai office?", "why": "not in any document"},
+
+    {"id": "w01", "type": "web", "question": "What is the capital of Australia?", "keywords": [["canberra"]], "domains": ["wikipedia.org", "britannica.com"]},
+    {"id": "w02", "type": "web", "question": "Who wrote the novel Nineteen Eighty-Four?", "keywords": [["orwell"]], "domains": ["wikipedia.org", "britannica.com"]},
+    {"id": "w03", "type": "web", "question": "What is the chemical symbol for gold?", "keywords": [["au"]], "domains": ["wikipedia.org", "britannica.com", "rsc.org"]},
+    {"id": "w04", "type": "web", "question": "Who painted the Mona Lisa?", "keywords": [["leonardo", "da vinci"]], "domains": ["wikipedia.org", "britannica.com", "louvre.fr"]},
+    {"id": "w05", "type": "web", "question": "In which year did the Berlin Wall fall?", "keywords": [["1989"]], "domains": ["wikipedia.org", "britannica.com", "history.com"]},
+    {"id": "w06", "type": "web", "question": "What is the currency of Japan?", "keywords": [["yen"]], "domains": ["wikipedia.org", "britannica.com"]},
+    {"id": "w07", "type": "web", "question": "Which planet is the largest in the solar system?", "keywords": [["jupiter"]], "domains": ["wikipedia.org", "nasa.gov", "britannica.com"]},
+    {"id": "w08", "type": "web", "question": "How many players from one team are on a football pitch at a time?", "keywords": [["11", "eleven"]], "domains": ["wikipedia.org", "britannica.com", "fifa.com"]},
+    {"id": "w09", "type": "web", "question": "What does HTTP stand for?", "keywords": [["hypertext transfer protocol", "hypertext"]], "domains": ["wikipedia.org", "developer.mozilla.org", "ietf.org"]},
+    {"id": "w10", "type": "web", "question": "What is the tallest mountain above sea level?", "keywords": [["everest"]], "domains": ["wikipedia.org", "britannica.com", "nationalgeographic.com"]}
+  ]
+}
