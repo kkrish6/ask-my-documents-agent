@@ -37,13 +37,15 @@ ollama pull llama3.2:3b
 OLLAMA_MODEL=llama3.2:3b python 06_agent.py "your question"
 ```
 
-The three PDFs in `sample_docs/` are placeholders I generated so this runs out of the box. Delete them, drop in your own, and re-run `01_ingest.py` and `02_index.py`.
+Put your own PDFs in `my_docs/`. That folder is gitignored, so your documents stay on your laptop and never reach GitHub. `01_ingest.py` reads `my_docs/` when it has PDFs in it and falls back to `sample_docs/` otherwise, so the first run works out of the box with the three placeholders I generated. After adding or removing a PDF, re-run `01_ingest.py` and `02_index.py`.
+
+Never move a personal PDF into `sample_docs/`: that folder is committed.
 
 ## The seven stages
 
 | File | Stage | Run it when |
 | --- | --- | --- |
-| `01_ingest.py` | PDFs to page-aware chunks (`data/chunks.json`) | you add, remove or edit a PDF |
+| `01_ingest.py` | PDFs from `my_docs/` (or `sample_docs/`) to page-aware chunks (`data/chunks.json`) | you add, remove or edit a PDF |
 | `02_index.py` | chunks to a Chroma collection (`.chroma/`) | chunks changed, or you changed the embedding model |
 | `03_retrieve.py` | raw search results, no model involved | you want to see why an answer went wrong |
 | `04_answer.py` | answer from your PDFs only, with a citation | you want the simple version |
@@ -65,6 +67,8 @@ python 03_retrieve.py "notice period" --k 6                  # just the retrieve
 ```
 
 `06_agent.py` returns one of three things: an answer with citations, a clarifying question, or a refusal.
+
+Add `--no-web` to any agent or eval run that touches a private document: without it, a question the documents cannot answer may be sent to DuckDuckGo.
 
 ## How it decides
 
